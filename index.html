@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belém Church · Gestão Financeira</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0A0A0F;
+  --bg2: #10101A;
+  --bg3: #16162A;
+  --bg4: #1C1C32;
+  --card: #13131F;
+  --card2: #1A1A2E;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #00E5CC;
+  --accent2: #00B8A9;
+  --accent-dim: rgba(0,229,204,0.12);
+  --accent-dim2: rgba(0,229,204,0.06);
+  --violet: #7C3AED;
+  --violet-dim: rgba(124,58,237,0.15);
+  --pink: #F472B6;
+  --pink-dim: rgba(244,114,182,0.12);
+  --amber: #F59E0B;
+  --amber-dim: rgba(245,158,11,0.12);
+  --green: #10B981;
+  --green-dim: rgba(16,185,129,0.12);
+  --red: #F87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --text: #F0F0F8;
+  --text2: #9090B0;
+  --text3: #5A5A7A;
+  --sidebar-w: 248px;
+  --header-h: 60px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px;}
+
+/* ─ SCROLLBAR ─ */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#2A2A44;border-radius:2px;}
+
+/* ─ SIDEBAR ─ */
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);min-height:100vh;display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;transition:transform .3s ease;overflow-y:auto;}
+.sidebar-logo{padding:24px 20px 18px;border-bottom:1px solid var(--border);}
+.logo-script{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;font-weight:400;color:var(--text);display:block;line-height:1;}
+.logo-church{font-size:8px;font-weight:400;letter-spacing:4px;color:var(--text3);text-transform:uppercase;display:block;margin-top:3px;}
+.logo-sep{width:60px;height:1px;background:var(--border2);margin:6px 0;}
+.logo-sub{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:500;display:block;}
+.nav-section{padding:16px 0 4px;}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--text3);padding:0 20px 6px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 20px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;transition:all .2s;border-left:2px solid transparent;text-decoration:none;}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03);}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-dim2);}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background .2s;}
+.nav-item.active .nav-dot{background:var(--accent);}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border);margin-top:auto;}
+.event-chip{background:var(--accent-dim);border:1px solid rgba(0,229,204,.2);border-radius:10px;padding:10px 12px;}
+.event-chip-label{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;}
+.event-chip-date{font-size:13px;font-weight:500;color:var(--text);margin-top:2px;}
+.event-chip-days{font-size:11px;color:var(--text3);margin-top:1px;}
+
+/* ─ MAIN ─ */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{height:var(--header-h);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--text);}
+.topbar-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.content{padding:24px 28px;flex:1;}
+
+/* ─ BUTTONS ─ */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .2s;letter-spacing:.02em;}
+.btn-accent{background:var(--accent);color:#0A0A0F;}
+.btn-accent:hover{background:var(--accent2);}
+.btn-ghost{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{background:rgba(255,255,255,.09);color:var(--text);}
+.btn-danger{background:var(--red-dim);border:1px solid rgba(248,113,113,.25);color:var(--red);}
+.btn-sm{padding:5px 12px;font-size:11px;}
+.mobile-menu-btn{display:none;background:none;border:none;cursor:pointer;font-size:20px;color:var(--text);padding:4px;}
+
+/* ─ PAGE ─ */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ─ KPI GRID ─ */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;overflow:hidden;transition:transform .2s;}
+.kpi-card:hover{transform:translateY(-2px);}
+.kpi-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.08;filter:blur(20px);}
+.kpi-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.kpi-value{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--text);line-height:1;margin-bottom:6px;}
+.kpi-sub{font-size:11px;color:var(--text3);}
+.kpi-badge{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.badge-up{background:var(--green-dim);color:var(--green);}
+.badge-down{background:var(--red-dim);color:var(--red);}
+
+/* ─ CHARTS ─ */
+.charts-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:22px;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.chart-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.chart-title{font-size:13px;font-weight:500;color:var(--text);}
+.chart-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* ─ PROGRESS HERO ─ */
+.meta-hero{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:22px;position:relative;overflow:hidden;}
+.meta-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--violet));}
+.meta-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px;}
+.meta-row{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+.meta-current{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:600;color:var(--text);}
+.meta-of{font-size:15px;color:var(--text3);}
+.meta-pct{font-size:15px;color:var(--accent);font-weight:600;}
+.progress-track{background:rgba(255,255,255,.06);border-radius:4px;height:5px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--violet));transition:width 1s ease;}
+.meta-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px;}
+.ms-item .ms-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:3px;}
+.ms-item .ms-value{font-size:15px;font-weight:600;color:var(--text);}
+
+/* ─ TABLE ─ */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--text);}
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.table-toolbar{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.search-box{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;flex:1;min-width:160px;}
+.search-box input{border:none;background:none;outline:none;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text);width:100%;}
+.search-box input::placeholder{color:var(--text3);}
+.search-icon{color:var(--text3);font-size:13px;}
+.filter-sel{border:1px solid var(--border2);border-radius:8px;padding:7px 10px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text2);background:var(--card);outline:none;cursor:pointer;}
+.filter-sel option{background:var(--bg3);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:rgba(255,255,255,.03);}
+th{text-align:left;padding:9px 14px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);white-space:nowrap;}
+td{padding:11px 14px;font-size:12px;color:var(--text);border-top:1px solid var(--border);}
+tr:hover td{background:rgba(255,255,255,.02);}
+.person-cell{display:flex;align-items:center;gap:9px;}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-dim);border:1px solid rgba(0,229,204,.2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--accent);flex-shrink:0;}
+.avatar.v{background:var(--violet-dim);border-color:rgba(124,58,237,.3);color:var(--violet);}
+.avatar.p{background:var(--pink-dim);border-color:rgba(244,114,182,.3);color:var(--pink);}
+.person-name{font-weight:500;font-size:12px;color:var(--text);}
+.person-sub{font-size:10px;color:var(--text3);}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;}
+.b-success{background:var(--green-dim);color:var(--green);}
+.b-success::before{background:var(--green);}
+.b-danger{background:var(--red-dim);color:var(--red);}
+.b-danger::before{background:var(--red);}
+.b-warning{background:var(--amber-dim);color:var(--amber);}
+.b-warning::before{background:var(--amber);}
+.b-accent{background:var(--accent-dim);color:var(--accent);}
+.b-accent::before{background:var(--accent);}
+.b-gray{background:rgba(255,255,255,.06);color:var(--text3);}
+.b-gray::before{background:var(--text3);}
+.parc-bar{display:flex;gap:3px;align-items:center;}
+.parc-dot{width:8px;height:8px;border-radius:2px;}
+.parc-paid{background:var(--green);}
+.parc-pending{background:rgba(255,255,255,.1);}
+.parc-late{background:var(--red);}
+.act-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border2);background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--text3);transition:all .2s;margin-right:3px;}
+.act-btn:hover{background:rgba(255,255,255,.08);color:var(--text);}
+.act-btn.del:hover{background:var(--red-dim);color:var(--red);border-color:rgba(248,113,113,.3);}
+.table-footer{padding:10px 16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text3);}
+.pager{display:flex;gap:3px;}
+.pg-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border2);background:none;cursor:pointer;font-size:11px;color:var(--text3);display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;}
+.pg-btn.active{background:var(--accent);color:#0A0A0F;border-color:var(--accent);}
+
+/* ─ SUMMARY ROW ─ */
+.sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.sum-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.sum-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sum-lbl{font-size:10px;color:var(--text3);margin-bottom:3px;letter-spacing:.04em;}
+.sum-val{font-size:17px;font-weight:600;}
+
+/* ─ TAGS FILTER ─ */
+.tags-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.tag{padding:4px 14px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);transition:all .2s;}
+.tag.active,.tag:hover{background:var(--accent);color:#0A0A0F;border-color:var(--accent);}
+
+/* ─ DEPT / EQUIPE CARDS ─ */
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:18px;}
+.dept-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;}
+.dept-card:hover{border-color:rgba(0,229,204,.3);transform:translateY(-1px);}
+.dept-rank{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--accent);line-height:1;margin-bottom:4px;}
+.dept-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.dept-count{font-size:10px;color:var(--text3);margin-bottom:10px;}
+.dept-track{background:rgba(255,255,255,.06);border-radius:3px;height:3px;overflow:hidden;margin-bottom:6px;}
+.dept-fill{height:100%;border-radius:3px;background:var(--accent);}
+.dept-val{font-size:14px;font-weight:600;color:var(--text);}
+
+/* ─ EQUIPE RANK ─ */
+.eq-list{display:flex;flex-direction:column;gap:8px;}
+.eq-row{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;transition:all .2s;}
+.eq-row:hover{border-color:rgba(0,229,204,.2);}
+.eq-pos{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--accent);width:28px;flex-shrink:0;}
+.eq-info{flex:1;}
+.eq-name{font-size:13px;font-weight:500;color:var(--text);}
+.eq-members{font-size:10px;color:var(--text3);}
+.eq-bar-wrap{width:140px;flex-shrink:0;}
+.eq-track{background:rgba(255,255,255,.06);border-radius:3px;height:4px;overflow:hidden;margin-bottom:3px;}
+.eq-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--violet));}
+.eq-pct{font-size:10px;color:var(--text3);text-align:right;}
+.eq-val{font-size:14px;font-weight:600;color:var(--text);}
+
+/* ─ EXTRATO ─ */
+.ext-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);transition:background .15s;}
+.ext-item:hover{background:rgba(255,255,255,.02);}
+.ext-item:last-child{border-bottom:none;}
+.ext-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ext-in{background:var(--green-dim);}
+.ext-out{background:var(--red-dim);}
+.ext-info{flex:1;}
+.ext-desc{font-size:12px;font-weight:500;color:var(--text);}
+.ext-meta{font-size:10px;color:var(--text3);margin-top:1px;}
+.ext-amt{font-size:14px;font-weight:600;text-align:right;}
+.ext-saldo{font-size:10px;color:var(--text3);text-align:right;margin-top:1px;}
+
+/* ─ PAGAMENTOS MODULE ─ */
+.pag-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:18px;}
+.pag-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.pag-name{font-size:14px;font-weight:600;color:var(--text);}
+.pag-meta{font-size:11px;color:var(--text3);}
+.pag-progress-row{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.pag-track{flex:1;background:rgba(255,255,255,.06);border-radius:3px;height:5px;overflow:hidden;}
+.pag-fill{height:100%;border-radius:3px;background:var(--accent);}
+.pag-stats{display:flex;gap:20px;flex-shrink:0;}
+.pag-stat .ps-l{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;}
+.pag-stat .ps-v{font-size:13px;font-weight:600;color:var(--text);}
+.pag-hist{display:flex;flex-direction:column;}
+.pag-pay-row{display:flex;align-items:center;gap:12px;padding:9px 18px;border-bottom:1px solid var(--border);}
+.pag-pay-row:last-child{border-bottom:none;}
+.pag-pay-num{font-size:11px;color:var(--text3);width:24px;}
+.pag-pay-date{font-size:11px;color:var(--text3);flex:1;}
+.pag-pay-method{font-size:11px;color:var(--text2);}
+.pag-pay-val{font-size:13px;font-weight:600;}
+.pag-add-btn{display:flex;align-items:center;gap:6px;padding:9px 18px;font-size:12px;color:var(--accent);cursor:pointer;border-top:1px solid var(--border);background:var(--accent-dim2);transition:background .2s;}
+.pag-add-btn:hover{background:var(--accent-dim);}
+
+/* ─ CONFIG PAGE ─ */
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.config-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.config-card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.config-card-title{font-size:13px;font-weight:600;color:var(--text);}
+.config-card-sub{font-size:10px;color:var(--text3);margin-top:1px;}
+.config-item{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--border);gap:8px;}
+.config-item:last-child{border-bottom:none;}
+.config-item-name{font-size:12px;color:var(--text);font-weight:500;}
+.config-item-sub{font-size:10px;color:var(--text3);}
+.config-add-row{padding:10px 18px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.config-add-row input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;}
+.config-add-row input:focus{border-color:var(--accent);}
+.config-add-row input::placeholder{color:var(--text3);}
+.color-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* ─ MODAL ─ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;}
+.modal-header{padding:20px 24px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--text);}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--text3);width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .2s;}
+.modal-close:hover{background:rgba(255,255,255,.08);color:var(--text);}
+.modal-body{padding:20px 24px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);}
+input,select,textarea{border:1px solid var(--border2);border-radius:8px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text);background:rgba(255,255,255,.04);outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,204,.08);}
+select option{background:var(--bg3);}
+input::placeholder,textarea::placeholder{color:var(--text3);}
+textarea{resize:vertical;min-height:70px;}
+.modal-footer{padding:14px 24px 20px;display:flex;gap:8px;justify-content:flex-end;}
+
+/* ─ TOAST ─ */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:11px 18px;border-radius:10px;font-size:12px;font-weight:500;z-index:999;transform:translateY(70px);opacity:0;transition:all .3s ease;border-left:3px solid var(--accent);}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ─ CAT TAG ─ */
+.cat-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:5px;font-size:10px;font-weight:500;background:rgba(255,255,255,.06);color:var(--text3);border:1px solid var(--border);}
+
+/* ─ SIDEBAR OVERLAY ─ */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;}
+.sidebar-overlay.open{display:block;}
+
+/* ─ RESPONSIVE ─ */
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.charts-grid{grid-template-columns:1fr;}.meta-stats{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .mobile-menu-btn{display:block;}
+  .content{padding:16px;}
+  .topbar{padding:0 14px;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .sum-row{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .config-grid{grid-template-columns:1fr;}
+  .eq-bar-wrap{display:none;}
+  .topbar-right .btn-ghost{display:none;}
+}
+@media(max-width:480px){.kpi-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-script">Belém</span>
+    <span class="logo-church">Church</span>
+    <div class="logo-sep"></div>
+    <span class="logo-sub">Gestão Financeira</span>
+  </div>
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <a class="nav-item active" onclick="showPage('dashboard')" href="#">
+        <span class="nav-dot"></span> Dashboard
+      </a>
+      <a class="nav-item" onclick="showPage('participantes')" href="#">
+        <span class="nav-dot"></span> Participantes
+      </a>
+      <a class="nav-item" onclick="showPage('pagamentos')" href="#">
+        <span class="nav-dot"></span> Pagamentos
+      </a>
+      <a class="nav-item" onclick="showPage('extrato')" href="#">
+        <span class="nav-dot"></span> Conta Corrente
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Financeiro</div>
+      <a class="nav-item" onclick="showPage('entradas')" href="#">
+        <span class="nav-dot"></span> Entradas
+      </a>
+      <a class="nav-item" onclick="showPage('despesas')" href="#">
+        <span class="nav-dot"></span> Despesas
+      </a>
+      <a class="nav-item" onclick="showPage('programadas')" href="#">
+        <span class="nav-dot"></span> A Pagar
+      </a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Organização</div>
+      <a class="nav-item" onclick="showPage('departamentos')" href="#">
+        <span class="nav-dot"></span> Departamentos
+      </a>
+      <a class="nav-item" onclick="showPage('equipes')" href="#">
+        <span class="nav-dot"></span> Equipes
+      </a>
+      <a class="nav-item" onclick="showPage('config')" href="#">
+        <span class="nav-dot"></span> Configurações
+      </a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="event-chip">
+      <div class="event-chip-label">Evento</div>
+      <div class="event-chip-date">Encerramento 2025</div>
+      <div class="event-chip-days" id="daysLeft">—</div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      <div>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-sub" id="pageSub">Visão geral financeira</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="showToast('Exportando relatório...')">↓ Exportar</button>
+      <button class="btn btn-accent btn-sm" id="mainActionBtn" onclick="openModal('participante')">+ Participante</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="meta-hero">
+        <div class="meta-label">Meta do Evento · Encerramento de Ano 2025</div>
+        <div class="meta-row">
+          <span class="meta-current">R$ 38.450</span>
+          <span class="meta-of">de R$ 60.000</span>
+          <span class="meta-pct">64%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:64%"></div></div>
+        <div class="meta-stats">
+          <div class="ms-item"><div class="ms-label">Participantes</div><div class="ms-value">127</div></div>
+          <div class="ms-item"><div class="ms-label">Inadimplentes</div><div class="ms-value" style="color:var(--red)">23</div></div>
+          <div class="ms-item"><div class="ms-label">Saldo Atual</div><div class="ms-value" style="color:var(--accent)">R$ 22.870</div></div>
+          <div class="ms-item"><div class="ms-label">Dias Restantes</div><div class="ms-value" id="daysHero">—</div></div>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-glow" style="background:var(--accent)"></div>
+          <div class="kpi-label">Total Arrecadado</div>
+          <div class="kpi-value">R$ 38.450</div>
+          <div class="kpi-sub"><span class="kpi-badge badge-up">↑ 12%</span> este mês</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-glow" style="background:var(--green)"></div>
+          <div class="kpi-label">Saldo Atual</div>
+          <div class="kpi-value" style="color:var(--green)">R$ 22.870</div>
+          <div class="kpi-sub">Disponível em caixa</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-glow" style="background:var(--red)"></div>
+          <div class="kpi-label">Total Despesas</div>
+          <div class="kpi-value" style="color:var(--red)">R$ 15.580</div>
+          <div class="kpi-sub"><span class="kpi-badge badge-down">↑ 8%</span> vs previsto</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-glow" style="background:var(--violet)"></div>
+          <div class="kpi-label">A Receber</div>
+          <div class="kpi-value" style="color:var(--violet)">R$ 21.550</div>
+          <div class="kpi-sub">Parcelas pendentes</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div><div class="chart-title">Fluxo de Caixa 2025</div><div class="chart-sub">Entradas vs Saídas mensais</div></div>
+            <div class="legend-row">
+              <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div>Entradas</div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Saídas</div>
+            </div>
+          </div>
+          <canvas id="fluxoChart" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><div><div class="chart-title">Despesas por Categoria</div><div class="chart-sub">Distribuição atual</div></div></div>
+          <canvas id="despesasChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="section-header"><h2 class="section-title">Movimentações Recentes</h2><button class="btn btn-ghost btn-sm" onclick="showPage('extrato')">Ver extrato →</button></div>
+      <div class="table-card"><div id="recentList"></div></div>
+    </div>
+
+    <!-- ══ PARTICIPANTES ══ -->
+    <div class="page" id="page-participantes">
+      <div class="section-header">
+        <div><h2 class="section-title">Participantes</h2><div style="font-size:11px;color:var(--text3)">Cadastro e acompanhamento</div></div>
+        <button class="btn btn-accent btn-sm" onclick="openModal('participante')">+ Novo Participante</button>
+      </div>
+      <div class="tags-row" id="partTags">
+        <span class="tag active" onclick="filterPart('todos',this)">Todos</span>
+        <span class="tag" onclick="filterPart('quitado',this)">Quitados</span>
+        <span class="tag" onclick="filterPart('emdia',this)">Em Dia</span>
+        <span class="tag" onclick="filterPart('atrasado',this)">Atrasados</span>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-box"><span class="search-icon">⌕</span><input type="text" placeholder="Filtrar por nome..." id="searchPart" oninput="renderPart()"></div>
+          <div class="search-box" style="flex:0 1 180px"><span class="search-icon">⌕</span><input type="text" placeholder="Filtrar departamento..." id="fDeptTxt" oninput="renderPart()"></div>
+          <div class="search-box" style="flex:0 1 180px"><span class="search-icon">⌕</span><input type="text" placeholder="Filtrar equipe..." id="fEquipeTxt" oninput="renderPart()"></div>
+        </div>
+        <table><thead><tr><th>Participante</th><th>Departamento</th><th>Equipe</th><th>Valor Pago</th><th>Status</th><th></th></tr></thead>
+        <tbody id="partTable"></tbody></table>
+        <div class="table-footer"><span id="partCount">—</span><div class="pager"><button class="pg-btn active">1</button><button class="pg-btn">2</button><button class="pg-btn">3</button></div></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGAMENTOS ══ -->
+    <div class="page" id="page-pagamentos">
+      <div class="section-header">
+        <div><h2 class="section-title">Pagamentos</h2><div style="font-size:11px;color:var(--text3)">Histórico de pagamentos por participante</div></div>
+        <button class="btn btn-accent btn-sm" onclick="openModal('pagamento')">+ Registrar Pagamento</button>
+      </div>
+      <div class="table-toolbar" style="background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;">
+        <div class="search-box"><span class="search-icon">⌕</span><input type="text" placeholder="Filtrar por nome..." id="searchPag" oninput="renderPagamentos()"></div>
+        <div class="search-box" style="flex:0 1 180px"><span class="search-icon">⌕</span><input type="text" placeholder="Filtrar departamento..." id="fPagDepto" oninput="renderPagamentos()"></div>
+        <div class="search-box" style="flex:0 1 180px"><span class="search-icon">⌕</span><input type="text" placeholder="Filtrar equipe..." id="fPagEquipe" oninput="renderPagamentos()"></div>
+      </div>
+      <div id="pagList"></div>
+    </div>
+
+    <!-- ══ ENTRADAS ══ -->
+    <div class="page" id="page-entradas">
+      <div class="section-header">
+        <div><h2 class="section-title">Entradas</h2><div style="font-size:11px;color:var(--text3)">Ingressos e receitas diversas</div></div>
+        <button class="btn btn-accent btn-sm" onclick="openModal('entrada')">+ Nova Entrada</button>
+      </div>
+      <div class="sum-row">
+        <div class="sum-card"><div class="sum-icon" style="background:var(--green-dim)">↑</div><div><div class="sum-lbl">Total Entradas</div><div class="sum-val" style="color:var(--green)">R$ 38.450</div></div></div>
+        <div class="sum-card"><div class="sum-icon" style="background:var(--accent-dim)">🏅</div><div><div class="sum-lbl">Ingressos</div><div class="sum-val" style="color:var(--accent)">R$ 25.650</div></div></div>
+        <div class="sum-card"><div class="sum-icon" style="background:var(--violet-dim)">+</div><div><div class="sum-lbl">Outras Receitas</div><div class="sum-val" style="color:var(--violet)">R$ 12.800</div></div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-box"><span class="search-icon">⌕</span><input type="text" placeholder="Buscar..."></div>
+          <select class="filter-sel"><option>Todos os tipos</option><option>Ingresso</option><option>Doação</option><option>Rifa</option><option>Patrocínio</option><option>Evento</option></select>
+        </div>
+        <table><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Participante / Responsável</th><th>Valor</th><th></th></tr></thead>
+        <tbody id="entradasTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ══ DESPESAS ══ -->
+    <div class="page" id="page-despesas">
+      <div class="section-header">
+        <div><h2 class="section-title">Despesas</h2><div style="font-size:11px;color:var(--text3)">Controle de saídas financeiras</div></div>
+        <button class="btn btn-accent btn-sm" onclick="openModal('despesa')">+ Nova Despesa</button>
+      </div>
+      <div class="sum-row">
+        <div class="sum-card"><div class="sum-icon" style="background:var(--red-dim)">↓</div><div><div class="sum-lbl">Total Despesas</div><div class="sum-val" style="color:var(--red)">R$ 15.580</div></div></div>
+        <div class="sum-card"><div class="sum-icon" style="background:var(--green-dim)">✓</div><div><div class="sum-lbl">Pagas</div><div class="sum-val" style="color:var(--green)">R$ 10.230</div></div></div>
+        <div class="sum-card"><div class="sum-icon" style="background:var(--amber-dim)">!</div><div><div class="sum-lbl">A Vencer</div><div class="sum-val" style="color:var(--amber)">R$ 5.350</div></div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-box"><span class="search-icon">⌕</span><input type="text" placeholder="Buscar despesa..."></div>
+          <select class="filter-sel" id="fDespCat"><option value="">Todas categorias</option></select>
+          <select class="filter-sel"><option>Todos status</option><option>Pago</option><option>Pendente</option><option>Vencido</option></select>
+        </div>
+        <table><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Fornecedor</th><th>Valor</th><th>Vencimento</th><th>Status</th><th></th></tr></thead>
+        <tbody id="despTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ══ A PAGAR ══ -->
+    <div class="page" id="page-programadas">
+      <div class="section-header">
+        <div><h2 class="section-title">Contas a Pagar</h2><div style="font-size:11px;color:var(--text3)">Compromissos financeiros futuros</div></div>
+        <button class="btn btn-accent btn-sm" onclick="openModal('despesa')">+ Programar</button>
+      </div>
+      <div class="sum-row">
+        <div class="sum-card"><div class="sum-icon" style="background:var(--accent-dim)">📅</div><div><div class="sum-lbl">Total a Pagar</div><div class="sum-val">R$ 18.200</div></div></div>
+        <div class="sum-card"><div class="sum-icon" style="background:var(--red-dim)">!</div><div><div class="sum-lbl">Vencidos</div><div class="sum-val" style="color:var(--red)">R$ 3.400</div></div></div>
+        <div class="sum-card"><div class="sum-icon" style="background:var(--green-dim)">↑</div><div><div class="sum-lbl">Saldo Projetado</div><div class="sum-val" style="color:var(--green)">R$ 4.670</div></div></div>
+      </div>
+      <div class="table-card">
+        <table><thead><tr><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Parcela</th><th>Status</th><th></th></tr></thead>
+        <tbody id="progTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ══ DEPARTAMENTOS ══ -->
+    <div class="page" id="page-departamentos">
+      <div class="section-header"><h2 class="section-title">Departamentos</h2></div>
+      <div class="dept-grid" id="deptGrid"></div>
+      <div class="chart-card"><div class="chart-header"><div class="chart-title">Ranking de Arrecadação</div></div><canvas id="deptChart" height="180"></canvas></div>
+    </div>
+
+    <!-- ══ EQUIPES ══ -->
+    <div class="page" id="page-equipes">
+      <div class="section-header"><h2 class="section-title">Equipes</h2></div>
+      <div class="charts-grid" style="margin-bottom:18px">
+        <div class="chart-card"><div class="chart-header"><div class="chart-title">Arrecadação por Equipe</div></div><canvas id="eqChart" height="180"></canvas></div>
+        <div class="chart-card"><div class="chart-header"><div class="chart-title">Participantes por Equipe</div></div><canvas id="eqPartChart" height="180"></canvas></div>
+      </div>
+      <div class="eq-list" id="eqList"></div>
+    </div>
+
+    <!-- ══ EXTRATO ══ -->
+    <div class="page" id="page-extrato">
+      <div class="section-header">
+        <div><h2 class="section-title">Conta Corrente</h2><div style="font-size:11px;color:var(--text3)">Extrato financeiro completo</div></div>
+        <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="showToast('PDF gerado!')">↓ PDF</button><button class="btn btn-ghost btn-sm" onclick="showToast('Excel exportado!')">↓ Excel</button></div>
+      </div>
+      <div class="sum-row">
+        <div class="sum-card"><div class="sum-icon" style="background:var(--green-dim)">↑</div><div><div class="sum-lbl">Total Entradas</div><div class="sum-val" style="color:var(--green)">R$ 38.450</div></div></div>
+        <div class="sum-card"><div class="sum-icon" style="background:var(--red-dim)">↓</div><div><div class="sum-lbl">Total Saídas</div><div class="sum-val" style="color:var(--red)">R$ 15.580</div></div></div>
+        <div class="sum-card"><div class="sum-icon" style="background:var(--accent-dim)">⚖</div><div><div class="sum-lbl">Saldo Atual</div><div class="sum-val" style="color:var(--accent)">R$ 22.870</div></div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-box"><span class="search-icon">⌕</span><input type="text" placeholder="Buscar movimentação..."></div>
+          <select class="filter-sel"><option>Todo período</option><option>Este mês</option><option>Últimos 30 dias</option></select>
+          <select class="filter-sel"><option>Todos</option><option>Entradas</option><option>Saídas</option></select>
+        </div>
+        <div id="extratoList"></div>
+      </div>
+    </div>
+
+    <!-- ══ CONFIGURAÇÕES ══ -->
+    <div class="page" id="page-config">
+      <div class="section-header"><h2 class="section-title">Configurações</h2><div style="font-size:11px;color:var(--text3)">Gerencie equipes, departamentos e categorias</div></div>
+      <div class="config-grid" id="configGrid"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- MODAL PARTICIPANTE -->
+<div class="modal-overlay" id="modal-participante">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">Novo Participante</h2><button class="modal-close" onclick="closeModal('participante')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Nome Completo</label><input type="text" id="pNome" placeholder="Nome do participante"></div>
+        <div class="form-group"><label>Departamento</label><select id="pDepto"><option value="">Selecionar...</option></select></div>
+        <div class="form-group"><label>Equipe</label><select id="pEquipe"><option value="">Selecionar...</option></select></div>
+        <div class="form-group"><label>Valor Total (R$)</label><input type="number" id="pValor" placeholder="0.00" step="0.01"></div>
+        <div class="form-group"><label>Nº de Parcelas</label><input type="number" id="pParcelas" placeholder="1" min="1" max="12" value="1"></div>
+        <div class="form-group full"><label>Observações</label><textarea id="pObs" placeholder="Observações..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('participante')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveParticipante()">Salvar Participante</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAGAMENTO -->
+<div class="modal-overlay" id="modal-pagamento">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">Registrar Pagamento</h2><button class="modal-close" onclick="closeModal('pagamento')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Participante</label><select id="pagParticipante"><option value="">Selecionar...</option></select></div>
+        <div class="form-group"><label>Valor Pago (R$)</label><input type="number" id="pagValor" placeholder="0.00"></div>
+        <div class="form-group"><label>Data</label><input type="date" id="pagData"></div>
+        <div class="form-group"><label>Forma de Pagamento</label><select id="pagMetodo"><option>PIX</option><option>Dinheiro</option><option>Cartão Débito</option><option>Cartão Crédito</option><option>Transferência</option></select></div>
+        <div class="form-group"><label>Nº Parcela</label><input type="number" id="pagParcela" placeholder="1" min="1"></div>
+        <div class="form-group full"><label>Observação</label><input type="text" id="pagObs" placeholder="Ref: parcela, evento..."></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('pagamento')">Cancelar</button>
+      <button class="btn btn-accent" onclick="savePagamento()">Confirmar Pagamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ENTRADA -->
+<div class="modal-overlay" id="modal-entrada">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">Nova Entrada</h2><button class="modal-close" onclick="closeModal('entrada')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Tipo</label>
+          <select id="eTipo" onchange="toggleParticipanteField()">
+            <option>Ingresso</option><option>Doação</option><option>Rifa</option><option>Patrocínio</option><option>Evento</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Data</label><input type="date" id="eData"></div>
+        <div class="form-group full" id="eParticGroup"><label>Participante (vinculado)</label><select id="ePartic"><option value="">Selecionar participante...</option></select></div>
+        <div class="form-group full"><label>Descrição</label><input type="text" id="eDesc" placeholder="Descrição da entrada"></div>
+        <div class="form-group"><label>Valor (R$)</label><input type="number" id="eValor" placeholder="0.00"></div>
+        <div class="form-group"><label>Responsável</label><input type="text" id="eResp" placeholder="Nome do responsável"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('entrada')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveEntrada()">Registrar Entrada</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DESPESA -->
+<div class="modal-overlay" id="modal-despesa">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">Nova Despesa</h2><button class="modal-close" onclick="closeModal('despesa')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Categoria</label><select id="dCat"><option value="">Selecionar...</option></select></div>
+        <div class="form-group"><label>Status</label><select id="dStatus"><option>Pendente</option><option>Pago</option><option>Programado</option></select></div>
+        <div class="form-group full"><label>Descrição</label><input type="text" id="dDesc" placeholder="Descrição da despesa"></div>
+        <div class="form-group"><label>Fornecedor</label><input type="text" id="dFornec" placeholder="Nome do fornecedor"></div>
+        <div class="form-group"><label>Valor (R$)</label><input type="number" id="dValor" placeholder="0.00"></div>
+        <div class="form-group"><label>Vencimento</label><input type="date" id="dVenc"></div>
+        <div class="form-group"><label>Forma Pagamento</label><select id="dMetodo"><option>PIX</option><option>Transferência</option><option>Boleto</option><option>Dinheiro</option><option>Cartão</option></select></div>
+        <div class="form-group full"><label>Observações</label><textarea id="dObs" placeholder="Observações..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('despesa')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveDespesa()">Registrar Despesa</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE — dados dinâmicos
+// ═══════════════════════════════════════════
+const STATE = {
+  equipes: ['Equipe Alfa','Equipe Beta','Equipe Gama','Equipe Delta'],
+  deptos: ['Jovens','Louvor','Infantil','Teens','Mídia','Pastoral','Casais','Mulheres','Homens','Intercessão','Recepção','Administrativo'],
+  catReceitas: ['Ingresso','Doação','Rifa','Patrocínio','Evento','Vendas','Outro'],
+  catDespesas: ['Buffet','Churrasco','Bebidas','Decoração','Som / DJ','Espaço / Sítio','Transporte','Brindes','Camisas','Estrutura','Outros'],
+
+  participantes: [
+    {id:1,nome:'Ana Paula Costa',depto:'Jovens',equipe:'Equipe Alfa',valor:350,parcelas:3,obs:'',pagamentos:[
+      {parc:1,valor:116.67,data:'10/10/2025',metodo:'PIX'},
+      {parc:2,valor:116.67,data:'10/11/2025',metodo:'PIX'},
+      {parc:3,valor:116.67,data:'10/12/2025',metodo:'PIX'},
+    ]},
+    {id:2,nome:'Marcos Oliveira',depto:'Louvor',equipe:'Equipe Beta',valor:350,parcelas:3,obs:'',pagamentos:[
+      {parc:1,valor:116.67,data:'08/10/2025',metodo:'Dinheiro'},
+      {parc:2,valor:116.67,data:'08/11/2025',metodo:'PIX'},
+    ]},
+    {id:3,nome:'Juliana Ferreira',depto:'Infantil',equipe:'Equipe Gama',valor:350,parcelas:3,obs:'',pagamentos:[
+      {parc:1,valor:116.67,data:'15/10/2025',metodo:'PIX'},
+    ]},
+    {id:4,nome:'Pedro Alves',depto:'Teens',equipe:'Equipe Delta',valor:350,parcelas:3,obs:'Contato: pai dela',pagamentos:[]},
+    {id:5,nome:'Camila Santos',depto:'Mídia',equipe:'Equipe Alfa',valor:350,parcelas:3,obs:'',pagamentos:[
+      {parc:1,valor:116.67,data:'01/10/2025',metodo:'Cartão Débito'},
+      {parc:2,valor:116.67,data:'01/11/2025',metodo:'Cartão Débito'},
+      {parc:3,valor:116.67,data:'01/12/2025',metodo:'Cartão Débito'},
+    ]},
+    {id:6,nome:'Rafael Melo',depto:'Pastoral',equipe:'Equipe Beta',valor:350,parcelas:3,obs:'',pagamentos:[
+      {parc:1,valor:116.67,data:'20/10/2025',metodo:'Dinheiro'},
+    ]},
+    {id:7,nome:'Fernanda Lima',depto:'Casais',equipe:'Equipe Gama',valor:350,parcelas:3,obs:'',pagamentos:[
+      {parc:1,valor:116.67,data:'05/10/2025',metodo:'PIX'},
+      {parc:2,valor:116.67,data:'05/11/2025',metodo:'PIX'},
+      {parc:3,valor:116.67,data:'05/12/2025',metodo:'PIX'},
+    ]},
+    {id:8,nome:'Gabriel Costa',depto:'Mulheres',equipe:'Equipe Delta',valor:350,parcelas:3,obs:'',pagamentos:[
+      {parc:1,valor:116.67,data:'12/10/2025',metodo:'PIX'},
+      {parc:2,valor:116.67,data:'12/11/2025',metodo:'Dinheiro'},
+    ]},
+    {id:9,nome:'Larissa Pinto',depto:'Homens',equipe:'Equipe Alfa',valor:350,parcelas:3,obs:'',pagamentos:[]},
+    {id:10,nome:'Thiago Barros',depto:'Jovens',equipe:'Equipe Beta',valor:350,parcelas:3,obs:'',pagamentos:[
+      {parc:1,valor:116.67,data:'03/10/2025',metodo:'PIX'},
+      {parc:2,valor:116.67,data:'03/11/2025',metodo:'PIX'},
+      {parc:3,valor:116.67,data:'03/12/2025',metodo:'PIX'},
+    ]},
+  ],
+
+  entradas: [
+    {id:1,tipo:'Doação',desc:'Doação Pastor João',participante_id:null,resp:'Secretaria',valor:5000,data:'15/10/2025'},
+    {id:2,tipo:'Rifa',desc:'Rifa Encerramento — 1ª rodada',participante_id:null,resp:'Equipe Alfa',valor:1800,data:'22/10/2025'},
+    {id:3,tipo:'Patrocínio',desc:'Patrocínio Gráfica Bênção',participante_id:null,resp:'Adm. Marcos',valor:2000,data:'01/11/2025'},
+    {id:4,tipo:'Ingresso',desc:'Ingresso — Ana Paula Costa',participante_id:1,resp:'Tesouraria',valor:116.67,data:'10/10/2025'},
+    {id:5,tipo:'Ingresso',desc:'Ingresso — Camila Santos parc.1',participante_id:5,resp:'Tesouraria',valor:116.67,data:'01/10/2025'},
+  ],
+
+  despesas: [
+    {id:1,cat:'Espaço / Sítio',desc:'Locação Sítio — 1ª parcela',fornec:'Sítio das Flores',valor:4000,venc:'30/11/2025',status:'pago',data:'05/11/2025'},
+    {id:2,cat:'Buffet',desc:'Sinal Buffet Sabor',fornec:'Buffet Sabor',valor:3000,venc:'10/11/2025',status:'pago',data:'10/11/2025'},
+    {id:3,cat:'Som / DJ',desc:'Contratação DJ',fornec:'DJ Praise',valor:1800,venc:'20/12/2025',status:'pendente',data:'15/11/2025'},
+    {id:4,cat:'Decoração',desc:'Decoração temática',fornec:'Eventos Bela',valor:2200,venc:'01/12/2025',status:'pago',data:'01/12/2025'},
+    {id:5,cat:'Espaço / Sítio',desc:'Locação Sítio — 2ª parcela',fornec:'Sítio das Flores',valor:4000,venc:'20/12/2025',status:'pendente',data:'10/12/2025'},
+  ],
+
+  programadas: [
+    {desc:'Sítio das Flores — parcela final',cat:'Espaço',valor:4000,venc:'20/12/2025',parcela:'3/3',status:'pendente'},
+    {desc:'Buffet Sabor — saldo',cat:'Buffet',valor:5000,venc:'18/12/2025',parcela:'2/2',status:'pendente'},
+    {desc:'Camisas equipe de apoio',cat:'Camisas',valor:1800,venc:'05/12/2025',parcela:'1/1',status:'vencido'},
+    {desc:'Transporte participantes',cat:'Transporte',valor:2400,venc:'22/12/2025',parcela:'1/1',status:'pendente'},
+    {desc:'Brindes e sorteios',cat:'Brindes',valor:1200,venc:'15/12/2025',parcela:'1/1',status:'pendente'},
+  ],
+
+  extrato: [
+    {tipo:'entrada',desc:'PIX — Ana Paula Costa',meta:'Parcela 3/3 · Jovens',valor:116.67,saldo:22870,data:'23/11/2025'},
+    {tipo:'saida',desc:'Buffet Sabor',meta:'Pagamento contrato',valor:-3000,saldo:22753,data:'22/11/2025'},
+    {tipo:'entrada',desc:'Bazar beneficente',meta:'Ministério Mulheres',valor:2600,saldo:25753,data:'20/11/2025'},
+    {tipo:'entrada',desc:'PIX — Fernanda Lima',meta:'Parcela 3/3 · Casais',valor:116.67,saldo:23153,data:'19/11/2025'},
+    {tipo:'saida',desc:'Decoração temática',meta:'Eventos Bela',valor:-2200,saldo:23037,data:'15/11/2025'},
+    {tipo:'entrada',desc:'Rifa — 2ª rodada',meta:'Equipe Beta',valor:1400,saldo:25237,data:'10/11/2025'},
+    {tipo:'saida',desc:'Buffet Sabor — sinal',meta:'Contrato inicial',valor:-3000,saldo:23837,data:'10/11/2025'},
+    {tipo:'entrada',desc:'Patrocínio Gráfica Bênção',meta:'Patrocínio externo',valor:2000,saldo:26837,data:'01/11/2025'},
+  ],
+};
+
+// ─── HELPERS ───
+const fmt = n => 'R$ ' + Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const initials = n => n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const avatarCls = i => ['','v','p','','v','','p','',''][i % 3] || '';
+function partStatus(p) {
+  const pago = p.pagamentos.reduce((a,x)=>a+x.valor,0);
+  if(pago >= p.valor - 0.01) return 'quitado';
+  if(p.pagamentos.length === 0) return 'atrasado';
+  return 'emdia';
+}
+function partPago(p) { return p.pagamentos.reduce((a,x)=>a+x.valor,0); }
+function badge(s) {
+  const m = {quitado:['b-success','Quitado'],emdia:['b-accent','Em Dia'],atrasado:['b-danger','Atrasado'],pago:['b-success','Pago'],pendente:['b-warning','Pendente'],vencido:['b-danger','Vencido']};
+  const d = m[s]||['b-gray',s];
+  return `<span class="badge ${d[0]}">${d[1]}</span>`;
+}
+function parcelaDots(total, pagas, late) {
+  let h = '<div class="parc-bar">';
+  for(let i=0;i<total;i++){
+    let c = i<pagas ? 'parc-paid' : (late && i===pagas ? 'parc-late' : 'parc-pending');
+    h += `<div class="parc-dot ${c}"></div>`;
+  }
+  h += `<span style="font-size:10px;color:var(--text3);margin-left:4px">${pagas}/${total}</span></div>`;
+  return h;
+}
+
+// ─── NAVIGATION ───
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const activeNav = [...document.querySelectorAll('.nav-item')].find(n=>n.onclick?.toString().includes(`'${id}'`));
+  if(activeNav) activeNav.classList.add('active');
+  const T={
+    dashboard:['Dashboard','Visão geral financeira'],
+    participantes:['Participantes','Cadastro e acompanhamento'],
+    pagamentos:['Pagamentos','Histórico por participante'],
+    entradas:['Entradas','Ingressos e receitas'],
+    despesas:['Despesas','Controle de saídas'],
+    programadas:['Contas a Pagar','Compromissos futuros'],
+    departamentos:['Departamentos','Arrecadação por ministério'],
+    equipes:['Equipes','Ranking e arrecadação'],
+    extrato:['Conta Corrente','Extrato financeiro'],
+    config:['Configurações','Gerencie equipes e categorias'],
+  };
+  const t=T[id]||[id,id];
+  document.getElementById('pageTitle').textContent=t[0];
+  document.getElementById('pageSub').textContent=t[1];
+  const actionMap = {
+    participantes:['+ Participante',()=>openModal('participante')],
+    pagamentos:['+ Pagamento',()=>openModal('pagamento')],
+    entradas:['+ Entrada',()=>openModal('entrada')],
+    despesas:['+ Despesa',()=>openModal('despesa')],
+    programadas:['+ Programar',()=>openModal('despesa')],
+  };
+  const btn=document.getElementById('mainActionBtn');
+  if(actionMap[id]){btn.textContent=actionMap[id][0];btn.onclick=actionMap[id][1];}
+  else{btn.textContent='Exportar';btn.onclick=()=>showToast('Exportando...');}
+  if(window.innerWidth<768) closeSidebar();
+}
+
+// ─── SIDEBAR MOBILE ───
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebarOverlay').classList.toggle('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('open');}
+
+// ─── MODAL ───
+function openModal(t){
+  populateSelects();
+  document.getElementById('modal-'+t).classList.add('open');
+}
+function closeModal(t){document.getElementById('modal-'+t).classList.remove('open');}
+
+// ─── POPULATE SELECTS ───
+function populateSelects() {
+  // Deptos (modal only)
+  ['pDepto'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    const cur=el.value;
+    el.innerHTML='<option value="">Selecionar...</option>';
+    STATE.deptos.forEach(d=>el.insertAdjacentHTML('beforeend',`<option ${cur===d?'selected':''}>${d}</option>`));
+  });
+  // Equipes (modal only)
+  ['pEquipe'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    const cur=el.value;
+    el.innerHTML='<option value="">Selecionar...</option>';
+    STATE.equipes.forEach(e=>el.insertAdjacentHTML('beforeend',`<option ${cur===e?'selected':''}>${e}</option>`));
+  });
+  // Participantes nos modais
+  ['pagParticipante','ePartic'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.innerHTML='<option value="">Selecionar participante...</option>';
+    STATE.participantes.forEach(p=>el.insertAdjacentHTML('beforeend',`<option value="${p.id}">${p.nome}</option>`));
+  });
+  // Cat despesas
+  ['dCat','fDespCat'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.innerHTML='<option value="">Selecionar...</option>';
+    STATE.catDespesas.forEach(c=>el.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+  });
+}
+
+function toggleParticipanteField() {
+  const tipo = document.getElementById('eTipo').value;
+  const g = document.getElementById('eParticGroup');
+  g.style.display = tipo === 'Ingresso' ? 'flex' : 'none';
+}
+
+// ─── SAVE FORMS ───
+function saveParticipante() {
+  const nome = document.getElementById('pNome').value.trim();
+  if(!nome){showToast('Informe o nome do participante');return;}
+  const id = STATE.participantes.length ? Math.max(...STATE.participantes.map(p=>p.id))+1 : 1;
+  STATE.participantes.push({
+    id, nome,
+    depto: document.getElementById('pDepto').value,
+    equipe: document.getElementById('pEquipe').value,
+    valor: parseFloat(document.getElementById('pValor').value)||0,
+    parcelas: parseInt(document.getElementById('pParcelas').value)||1,
+    obs: document.getElementById('pObs').value,
+    pagamentos: []
+  });
+  closeModal('participante');
+  renderPart(); renderPagamentos(); populateSelects();
+  showToast('Participante cadastrado com sucesso!');
+  document.getElementById('pNome').value='';
+}
+
+function savePagamento() {
+  const pid = parseInt(document.getElementById('pagParticipante').value);
+  const val = parseFloat(document.getElementById('pagValor').value);
+  if(!pid||!val){showToast('Preencha participante e valor');return;}
+  const p = STATE.participantes.find(x=>x.id===pid);
+  if(!p){return;}
+  p.pagamentos.push({
+    parc: parseInt(document.getElementById('pagParcela').value)||p.pagamentos.length+1,
+    valor: val,
+    data: document.getElementById('pagData').value||new Date().toLocaleDateString('pt-BR'),
+    metodo: document.getElementById('pagMetodo').value,
+  });
+  closeModal('pagamento');
+  renderPart(); renderPagamentos();
+  showToast(`Pagamento de ${fmt(val)} registrado para ${p.nome}!`);
+}
+
+function saveEntrada() {
+  const desc = document.getElementById('eDesc').value.trim();
+  const val = parseFloat(document.getElementById('eValor').value);
+  if(!desc||!val){showToast('Preencha descrição e valor');return;}
+  const id = STATE.entradas.length ? Math.max(...STATE.entradas.map(e=>e.id))+1 : 1;
+  STATE.entradas.push({
+    id, tipo: document.getElementById('eTipo').value,
+    desc, participante_id: parseInt(document.getElementById('ePartic')?.value)||null,
+    resp: document.getElementById('eResp').value,
+    valor: val,
+    data: document.getElementById('eData').value||new Date().toLocaleDateString('pt-BR'),
+  });
+  closeModal('entrada'); renderEntradas();
+  showToast('Entrada registrada!');
+}
+
+function saveDespesa() {
+  const desc = document.getElementById('dDesc').value.trim();
+  const val = parseFloat(document.getElementById('dValor').value);
+  if(!desc||!val){showToast('Preencha descrição e valor');return;}
+  const id = STATE.despesas.length ? Math.max(...STATE.despesas.map(d=>d.id))+1 : 1;
+  STATE.despesas.push({
+    id, cat: document.getElementById('dCat').value,
+    desc, fornec: document.getElementById('dFornec').value,
+    valor: val, venc: document.getElementById('dVenc').value,
+    status: document.getElementById('dStatus').value.toLowerCase(),
+    data: new Date().toLocaleDateString('pt-BR'),
+  });
+  closeModal('despesa'); renderDespesas();
+  showToast('Despesa registrada!');
+}
+
+// ─── RENDER PARTICIPANTES ───
+let partFilter = 'todos';
+function filterPart(f, el) {
+  partFilter=f;
+  document.querySelectorAll('#partTags .tag').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderPart();
+}
+function renderPart() {
+  const q=(document.getElementById('searchPart')?.value||'').toLowerCase().trim();
+  const d=(document.getElementById('fDeptTxt')?.value||'').toLowerCase().trim();
+  const e=(document.getElementById('fEquipeTxt')?.value||'').toLowerCase().trim();
+  let data=STATE.participantes.filter(p=>{
+    const s=partStatus(p);
+    if(partFilter!=='todos'&&s!==partFilter) return false;
+    if(q&&!p.nome.toLowerCase().includes(q)) return false;
+    if(d&&!(p.depto||'').toLowerCase().includes(d)) return false;
+    if(e&&!(p.equipe||'').toLowerCase().includes(e)) return false;
+    return true;
+  });
+  const tb=document.getElementById('partTable');
+  if(!tb) return;
+  tb.innerHTML = data.map((p,i) => {
+    const s=partStatus(p);
+    const pago=partPago(p);
+    return `<tr>
+      <td><div class="person-cell">
+        <div class="avatar ${avatarCls(i)}">${initials(p.nome)}</div>
+        <div><div class="person-name">${p.nome}</div></div>
+      </div></td>
+      <td><span style="font-size:12px">${p.depto||'—'}</span></td>
+      <td><span style="font-size:12px;color:var(--text3)">${p.equipe||'—'}</span></td>
+      <td><span style="font-weight:600;color:var(--green)">${fmt(pago)}</span><span style="font-size:10px;color:var(--text3);margin-left:5px">de ${fmt(p.valor)}</span></td>
+      <td>${badge(s)}</td>
+      <td>
+        <button class="act-btn" onclick="showPage('pagamentos');filterPagPart(${p.id})" title="Ver histórico de pagamentos">↗</button>
+        <button class="act-btn del" onclick="delParticipante(${p.id})" title="Remover">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('partCount').textContent=`${data.length} participante(s)`;
+}
+
+function delParticipante(id) {
+  STATE.participantes = STATE.participantes.filter(p=>p.id!==id);
+  renderPart(); renderPagamentos(); showToast('Participante removido.');
+}
+
+// ─── RENDER PAGAMENTOS ───
+let pagPartFilter = null;
+function filterPagPart(id) { pagPartFilter=id; renderPagamentos(); }
+function renderPagamentos() {
+  const q=(document.getElementById('searchPag')?.value||'').toLowerCase().trim();
+  const d=(document.getElementById('fPagDepto')?.value||'').toLowerCase().trim();
+  const e=(document.getElementById('fPagEquipe')?.value||'').toLowerCase().trim();
+  // reset direct filter when user is typing in the search boxes
+  if(q||d||e) pagPartFilter=null;
+  let data=STATE.participantes.filter(p=>{
+    if(pagPartFilter && p.id!==pagPartFilter) return false;
+    if(q&&!p.nome.toLowerCase().includes(q)) return false;
+    if(d&&!(p.depto||'').toLowerCase().includes(d)) return false;
+    if(e&&!(p.equipe||'').toLowerCase().includes(e)) return false;
+    return true;
+  });
+  const el=document.getElementById('pagList');
+  if(!el) return;
+  el.innerHTML = data.map(p => {
+    const s=partStatus(p);
+    const pago=partPago(p);
+    const pct=p.valor>0?Math.min(100,Math.round(pago/p.valor*100)):0;
+    return `<div class="pag-card">
+      <div class="pag-header">
+        <div>
+          <div class="pag-name">${p.nome}</div>
+          <div class="pag-meta">${p.depto} · ${p.equipe}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${badge(s)}
+          <button class="btn btn-accent btn-sm" onclick="prefillPagamento(${p.id})">+ Pagamento</button>
+        </div>
+      </div>
+      <div class="pag-progress-row">
+        <div class="pag-track"><div class="pag-fill" style="width:${pct}%"></div></div>
+        <div class="pag-stats">
+          <div class="pag-stat"><div class="ps-l">Pago</div><div class="ps-v" style="color:var(--green)">${fmt(pago)}</div></div>
+          <div class="pag-stat"><div class="ps-l">Total</div><div class="ps-v">${fmt(p.valor)}</div></div>
+          <div class="pag-stat"><div class="ps-l">Restante</div><div class="ps-v" style="color:var(--red)">${fmt(Math.max(0,p.valor-pago))}</div></div>
+        </div>
+      </div>
+      ${p.pagamentos.length>0 ? p.pagamentos.map((pg,i)=>`
+        <div class="pag-pay-row">
+          <div class="pag-pay-num">${pg.parc}ª</div>
+          <div class="pag-pay-date">${pg.data}</div>
+          <div class="pag-pay-method">${pg.metodo}</div>
+          <div class="pag-pay-val" style="color:var(--green)">${fmt(pg.valor)}</div>
+        </div>
+      `).join('') : `<div style="padding:12px 18px;font-size:12px;color:var(--text3)">Nenhum pagamento registrado.</div>`}
+    </div>`;
+  }).join('');
+}
+
+function prefillPagamento(id) {
+  openModal('pagamento');
+  setTimeout(()=>{
+    const sel=document.getElementById('pagParticipante');
+    if(sel) sel.value=id;
+  },100);
+}
+
+// ─── RENDER ENTRADAS ───
+function renderEntradas() {
+  const tb=document.getElementById('entradasTable');
+  if(!tb) return;
+  tb.innerHTML=STATE.entradas.map(e=>{
+    const pName = e.participante_id ? (STATE.participantes.find(p=>p.id===e.participante_id)?.nome||'—') : (e.resp||'—');
+    return `<tr>
+      <td style="color:var(--text3);font-size:11px">${e.data}</td>
+      <td><span class="cat-tag">${e.tipo}</span></td>
+      <td>${e.desc}</td>
+      <td style="font-size:11px;color:var(--text2)">${pName}</td>
+      <td><span style="font-weight:600;color:var(--green)">${fmt(e.valor)}</span></td>
+      <td><button class="act-btn del" onclick="showToast('Entrada removida.')">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── RENDER DESPESAS ───
+function renderDespesas() {
+  const tb=document.getElementById('despTable');
+  if(!tb) return;
+  tb.innerHTML=STATE.despesas.map(d=>`<tr>
+    <td style="color:var(--text3);font-size:11px">${d.data}</td>
+    <td><span class="cat-tag">${d.cat}</span></td>
+    <td>${d.desc}</td>
+    <td style="font-size:11px;color:var(--text2)">${d.fornec}</td>
+    <td><span style="font-weight:600;color:var(--red)">${fmt(d.valor)}</span></td>
+    <td style="font-size:11px;color:var(--text3)">${d.venc}</td>
+    <td>${badge(d.status)}</td>
+    <td><button class="act-btn del" onclick="showToast('Despesa removida.')">✕</button></td>
+  </tr>`).join('');
+}
+
+// ─── RENDER PROGRAMADAS ───
+function renderProgramadas() {
+  const tb=document.getElementById('progTable');
+  if(!tb) return;
+  tb.innerHTML=STATE.programadas.map(p=>`<tr>
+    <td>${p.desc}</td>
+    <td><span class="cat-tag">${p.cat}</span></td>
+    <td><span style="font-weight:600">${fmt(p.valor)}</span></td>
+    <td style="font-size:11px;color:var(--text3)">${p.venc}</td>
+    <td style="font-size:11px;color:var(--text3)">${p.parcela}</td>
+    <td>${badge(p.status)}</td>
+    <td><button class="act-btn" style="color:var(--green);border-color:var(--green)" onclick="showToast('Marcado como pago!')">✓</button></td>
+  </tr>`).join('');
+}
+
+// ─── RENDER EXTRATO ───
+function renderExtrato() {
+  const el=document.getElementById('extratoList');
+  if(!el) return;
+  el.innerHTML=STATE.extrato.map(m=>`
+    <div class="ext-item">
+      <div class="ext-icon ${m.tipo==='entrada'?'ext-in':'ext-out'}">${m.tipo==='entrada'?'↑':'↓'}</div>
+      <div class="ext-info">
+        <div class="ext-desc">${m.desc}</div>
+        <div class="ext-meta">${m.meta} · ${m.data}</div>
+      </div>
+      <div>
+        <div class="ext-amt" style="color:${m.tipo==='entrada'?'var(--green)':'var(--red)'}">${m.tipo==='entrada'?'+':''} ${fmt(m.valor)}</div>
+        <div class="ext-saldo">Saldo: ${fmt(m.saldo)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderRecent() {
+  const el=document.getElementById('recentList');
+  if(!el) return;
+  el.innerHTML=STATE.extrato.slice(0,5).map(m=>`
+    <div class="ext-item">
+      <div class="ext-icon ${m.tipo==='entrada'?'ext-in':'ext-out'}">${m.tipo==='entrada'?'↑':'↓'}</div>
+      <div class="ext-info"><div class="ext-desc">${m.desc}</div><div class="ext-meta">${m.meta} · ${m.data}</div></div>
+      <div>
+        <div class="ext-amt" style="color:${m.tipo==='entrada'?'var(--green)':'var(--red)'}">${m.tipo==='entrada'?'+':''} ${fmt(m.valor)}</div>
+        <div class="ext-saldo">Saldo: ${fmt(m.saldo)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── RENDER DEPTOS ───
+const deptData = [
+  {nome:'Jovens',count:32,valor:11200,pct:88},{nome:'Louvor',count:18,valor:6300,pct:95},
+  {nome:'Infantil',count:14,valor:4900,pct:78},{nome:'Teens',count:12,valor:3600,pct:62},
+  {nome:'Mídia',count:9,valor:3150,pct:100},{nome:'Casais',count:15,valor:5250,pct:82},
+  {nome:'Mulheres',count:11,valor:3850,pct:71},{nome:'Homens',count:8,valor:2800,pct:68},
+];
+function renderDeptos() {
+  const el=document.getElementById('deptGrid');
+  if(!el) return;
+  el.innerHTML=deptData.map((d,i)=>`
+    <div class="dept-card">
+      <div class="dept-rank">${i+1}°</div>
+      <div class="dept-name">${d.nome}</div>
+      <div class="dept-count">${d.count} participantes · ${d.pct}% adimpl.</div>
+      <div class="dept-track"><div class="dept-fill" style="width:${d.pct}%"></div></div>
+      <div class="dept-val">${fmt(d.valor)}</div>
+    </div>`).join('');
+}
+
+// ─── RENDER EQUIPES ───
+const eqData = [
+  {nome:'Equipe Alfa',members:34,valor:14900,pct:100},{nome:'Equipe Beta',members:31,valor:12600,pct:85},
+  {nome:'Equipe Gama',members:33,valor:11200,pct:75},{nome:'Equipe Delta',members:29,valor:9750,pct:65},
+];
+function renderEquipes() {
+  const el=document.getElementById('eqList');
+  if(!el) return;
+  const sorted=[...eqData].sort((a,b)=>b.valor-a.valor);
+  el.innerHTML=sorted.map((e,i)=>`
+    <div class="eq-row">
+      <div class="eq-pos">${i+1}°</div>
+      <div class="eq-info"><div class="eq-name">${e.nome}</div><div class="eq-members">${e.members} participantes</div></div>
+      <div class="eq-bar-wrap"><div class="eq-track"><div class="eq-fill" style="width:${e.pct}%"></div></div><div class="eq-pct">${e.pct}% da meta</div></div>
+      <div class="eq-val">${fmt(e.valor)}</div>
+    </div>`).join('');
+}
+
+// ─── RENDER CONFIG ───
+function renderConfig() {
+  const el=document.getElementById('configGrid');
+  if(!el) return;
+  const sections = [
+    {key:'equipes',title:'Equipes',sub:'Grupos de participantes',color:'var(--accent)'},
+    {key:'deptos',title:'Departamentos',sub:'Ministérios da igreja',color:'var(--violet)'},
+    {key:'catReceitas',title:'Categorias de Receita',sub:'Tipos de entrada',color:'var(--green)'},
+    {key:'catDespesas',title:'Categorias de Despesa',sub:'Tipos de saída',color:'var(--red)'},
+  ];
+  el.innerHTML = sections.map(s=>`
+    <div class="config-card">
+      <div class="config-card-header">
+        <div>
+          <div class="config-card-title" style="display:flex;align-items:center;gap:7px">
+            <span style="width:8px;height:8px;border-radius:50%;background:${s.color};flex-shrink:0;display:inline-block"></span>
+            ${s.title}
+          </div>
+          <div class="config-card-sub">${s.sub}</div>
+        </div>
+        <span style="font-size:11px;color:var(--text3)">${STATE[s.key].length} itens</span>
+      </div>
+      <div id="cfg-list-${s.key}"></div>
+      <div class="config-add-row">
+        <input type="text" id="cfg-input-${s.key}" placeholder="Adicionar novo...">
+        <button class="btn btn-accent btn-sm" onclick="addConfigItem('${s.key}')">+</button>
+      </div>
+    </div>`).join('');
+  sections.forEach(s=>renderConfigList(s.key));
+}
+
+function renderConfigList(key) {
+  const el=document.getElementById('cfg-list-'+key);
+  if(!el) return;
+  el.innerHTML = STATE[key].map((item,i)=>`
+    <div class="config-item">
+      <div>
+        <div class="config-item-name">${item}</div>
+      </div>
+      <button class="act-btn del btn-sm" onclick="removeConfigItem('${key}',${i})">✕</button>
+    </div>`).join('') || '<div style="padding:10px 18px;font-size:12px;color:var(--text3)">Nenhum item cadastrado.</div>';
+}
+
+function addConfigItem(key) {
+  const inp=document.getElementById('cfg-input-'+key);
+  const val=inp.value.trim();
+  if(!val){showToast('Informe um nome');return;}
+  if(STATE[key].includes(val)){showToast('Item já existe');return;}
+  STATE[key].push(val);
+  inp.value='';
+  renderConfigList(key);
+  populateSelects();
+  showToast(`"${val}" adicionado!`);
+}
+
+function removeConfigItem(key, idx) {
+  const item=STATE[key][idx];
+  STATE[key].splice(idx,1);
+  renderConfigList(key);
+  populateSelects();
+  showToast(`"${item}" removido.`);
+}
+
+// ─── CHARTS ───
+function initCharts() {
+  const ACCENT = '#00E5CC', VIOLET='#7C3AED', RED='#F87171', AMBER='#F59E0B', GREEN='#10B981';
+  const gridColor='rgba(255,255,255,0.04)', tickColor='#5A5A7A';
+  const baseOpts = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{family:'DM Sans',size:10},color:tickColor}},
+      y:{grid:{color:gridColor},ticks:{font:{family:'DM Sans',size:10},color:tickColor,callback:v=>'R$'+(v/1000).toFixed(0)+'k'}}
+    }
+  };
+
+  new Chart(document.getElementById('fluxoChart'),{
+    type:'bar',
+    data:{
+      labels:['Jul','Ago','Set','Out','Nov','Dez'],
+      datasets:[
+        {label:'Entradas',data:[4200,5800,7100,9400,8700,3250],backgroundColor:ACCENT+'CC',borderRadius:5,borderSkipped:false},
+        {label:'Saídas',data:[1500,2200,3400,4100,2800,1580],backgroundColor:RED+'AA',borderRadius:5,borderSkipped:false},
+      ]
+    },options:{...baseOpts}
+  });
+
+  new Chart(document.getElementById('despesasChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Buffet','Espaço','Decoração','Som/DJ','Transporte','Outros'],
+      datasets:[{data:[8000,8000,2200,1800,2400,1600],backgroundColor:[ACCENT,VIOLET,GREEN,AMBER,RED,'#9090B0'],borderWidth:0}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'70%',
+      plugins:{legend:{position:'bottom',labels:{font:{family:'DM Sans',size:10},padding:8,color:tickColor,boxWidth:8,boxHeight:8}}}
+    }
+  });
+
+  new Chart(document.getElementById('deptChart'),{
+    type:'bar',
+    data:{labels:deptData.map(d=>d.nome),datasets:[{label:'Arrecadado',data:deptData.map(d=>d.valor),backgroundColor:ACCENT+'BB',borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:gridColor},ticks:{font:{family:'DM Sans',size:9},color:tickColor,callback:v=>'R$'+(v/1000).toFixed(0)+'k'}},y:{grid:{display:false},ticks:{font:{family:'DM Sans',size:10},color:tickColor}}}
+    }
+  });
+
+  new Chart(document.getElementById('eqChart'),{
+    type:'bar',
+    data:{labels:eqData.map(e=>e.nome),datasets:[{label:'Arrecadado',data:eqData.map(e=>e.valor),backgroundColor:[ACCENT+'CC',VIOLET+'CC',GREEN+'CC',AMBER+'CC'],borderRadius:5,borderSkipped:false}]},
+    options:{...baseOpts}
+  });
+
+  new Chart(document.getElementById('eqPartChart'),{
+    type:'doughnut',
+    data:{labels:eqData.map(e=>e.nome),datasets:[{data:eqData.map(e=>e.members),backgroundColor:[ACCENT,VIOLET,GREEN,AMBER],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{position:'bottom',labels:{font:{family:'DM Sans',size:10},padding:8,color:tickColor,boxWidth:8,boxHeight:8}}}
+    }
+  });
+}
+
+// ─── DAYS LEFT ───
+function calcDays() {
+  const d=Math.ceil((new Date('2025-12-27')-new Date())/(864e5));
+  const txt = d>0?`${d} dias restantes`:d===0?'Hoje é o dia!':'Evento realizado';
+  ['daysLeft','daysHero'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=txt;});
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded',()=>{
+  populateSelects();
+  renderPart(); renderPagamentos(); renderEntradas(); renderDespesas();
+  renderProgramadas(); renderExtrato(); renderRecent();
+  renderDeptos(); renderEquipes(); renderConfig();
+  initCharts(); calcDays();
+  toggleParticipanteField();
+  document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+});
+</script>
+</body>
+</html>
